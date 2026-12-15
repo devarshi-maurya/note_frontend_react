@@ -1,0 +1,53 @@
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #20231f;
+  background: #f7f8f5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #20231f;
+  --muted: #777d75;
+  --line: #e8ebe4;
+  --green: #587b56;
+  --green-dark: #3e6342;
+  --green-pale: #edf3e9;
+  --cream: #f7f8f5;
+  --white: #fff;
+  --red: #b94c43;
+  --shadow: 0 14px 40px rgba(37, 49, 35, .07);
+  font-optical-sizing: auto;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  color: #fff;
+  background: var(--green);
+}
