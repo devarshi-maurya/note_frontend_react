@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
+import { EmailInput } from '../components/EmailInput'
 import { Icon } from '../components/Icon'
+import { Input } from '../components/Input'
 import { useAuth } from '../context/useAuth'
+import { validateEmail, validateLoginPassword } from '../schemas/auth.schema'
 
 function getErrorMessage(error: unknown) {
   if (axios.isAxiosError<{ message?: string | string[] }>(error)) {
@@ -20,12 +23,22 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({ email: '', password: '' })
+  const [touched, setTouched] = useState({ email: false, password: false })
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setSubmitting(true)
+    const validationErrors = {
+      email: validateEmail(email),
+      password: validateLoginPassword(password),
+    }
+    setFieldErrors(validationErrors)
+    setTouched({ email: true, password: true })
     setError('')
+    if (validationErrors.email || validationErrors.password) return
+
+    setSubmitting(true)
     try {
       await login(email.trim(), password)
       navigate('/', { replace: true })
@@ -54,32 +67,54 @@ export function LoginPage() {
           <h1>Sign in to your space</h1>
           <p className="auth-subtitle">Pick up where you left off. Your notes are right where you left them.</p>
           {error && <div className="alert" role="alert">{error}</div>}
-          <form onSubmit={handleSubmit}>
+          <form noValidate onSubmit={handleSubmit}>
             <div className="form-field">
               <label htmlFor="email">Email address</label>
-              <input
+              <EmailInput
                 autoComplete="email"
+                aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
+                aria-invalid={Boolean(fieldErrors.email)}
                 className="form-control"
                 id="email"
-                onChange={(event) => setEmail(event.target.value)}
+                onBlur={() => {
+                  setTouched((current) => ({ ...current, email: true }))
+                  setFieldErrors((current) => ({ ...current, email: validateEmail(email) }))
+                }}
+                onValueChange={(value) => {
+                  setEmail(value)
+                  if (touched.email) {
+                    setFieldErrors((current) => ({ ...current, email: validateEmail(value) }))
+                  }
+                }}
                 placeholder="you@example.com"
-                required
-                type="email"
                 value={email}
               />
+              {fieldErrors.email && <p className="field-error" id="login-email-error">{fieldErrors.email}</p>}
             </div>
             <div className="form-field">
               <label htmlFor="password">Password</label>
-              <input
+              <Input
                 autoComplete="current-password"
+                aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
+                aria-invalid={Boolean(fieldErrors.password)}
                 className="form-control"
                 id="password"
-                onChange={(event) => setPassword(event.target.value)}
+                onBlur={() => {
+                  setTouched((current) => ({ ...current, password: true }))
+                  setFieldErrors((current) => ({ ...current, password: validateLoginPassword(password) }))
+                }}
+                onChange={(event) => {
+                  const value = event.target.value
+                  setPassword(value)
+                  if (touched.password) {
+                    setFieldErrors((current) => ({ ...current, password: validateLoginPassword(value) }))
+                  }
+                }}
                 placeholder="Your password"
-                required
                 type="password"
                 value={password}
               />
+              {fieldErrors.password && <p className="field-error" id="login-password-error">{fieldErrors.password}</p>}
             </div>
             <button className="button auth-submit" disabled={submitting} type="submit">
               {submitting ? 'Signing in…' : 'Sign in'}

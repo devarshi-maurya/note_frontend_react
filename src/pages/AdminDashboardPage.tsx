@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
 import { Icon } from '../components/Icon'
+import { Input } from '../components/Input'
 import { getAdminUsers, type AdminUser } from '../services/admin'
 
 function getErrorMessage(error: unknown) {
@@ -86,7 +87,7 @@ export function AdminDashboardPage() {
           </div>
           <label className="search-field">
             <Icon name="search" />
-            <input
+            <Input
               aria-label="Search users"
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search users"

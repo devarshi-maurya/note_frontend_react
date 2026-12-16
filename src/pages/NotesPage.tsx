@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
 import { Icon } from '../components/Icon'
+import { Input } from '../components/Input'
 import {
   clearMutationError,
   createNote as createNoteThunk,
@@ -151,7 +152,7 @@ export function NotesPage() {
         </span>
         <label className="search-field">
           <Icon name="search" />
-          <input
+          <Input
             aria-label="Search notes"
             onChange={(event) => {
               setSearch(event.target.value)
@@ -239,7 +240,7 @@ export function NotesPage() {
             <form onSubmit={handleSubmit}>
               <div className="form-field">
                 <label htmlFor="note-title">Title</label>
-                <input
+                <Input
                   autoFocus
                   className="form-control"
                   id="note-title"
