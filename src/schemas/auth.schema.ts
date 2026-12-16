@@ -1,15 +1,11 @@
 import { z } from 'zod'
 
-export const nameSchema = z.string().trim().min(2, "Name must contain at least 2 characters")
-  .max(50, "Name cannot exceed 50 characters")
-  .refine(
-    (value) => !/[\p{Cf}]/u.test(value),
-    "Invisible formatting characters are not allowed"
-  )
-  .regex(
-    /^[a-zA-Z ]+$/,
-    "Only alphabets and spaces are allowed"
-  );
+export const nameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Name is required.')
+  .max(10, 'Name cannot exceed 10 characters.')
+  .regex(/^[a-zA-Z]+$/, 'Name can contain letters only.')
 
 export const emailSchema = z
   .string()

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { loginRequest, registerRequest } from '../services/auth'
+import { loginRequest } from '../services/auth'
 import { AuthContext, type AuthUser } from './auth-context'
 
 const TOKEN_KEY = 'notes_access_token'
@@ -69,11 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveSession(token)
   }
 
-  async function register(name: string, email: string, password: string) {
-    const token = await registerRequest(name, email, password)
-    saveSession(token, name)
-  }
-
   function logout() {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(NAME_KEY)
@@ -81,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, logout }}>
       {children}
     </AuthContext.Provider>
   )

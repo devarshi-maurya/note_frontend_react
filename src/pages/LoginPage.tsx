@@ -1,30 +1,21 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { EmailInput } from '../components/EmailInput'
 import { Icon } from '../components/Icon'
 import { Input } from '../components/Input'
 import { useAuth } from '../context/useAuth'
 import { validateEmail, validateLoginPassword } from '../schemas/auth.schema'
-
-function getErrorMessage(error: unknown) {
-  if (axios.isAxiosError<{ message?: string | string[] }>(error)) {
-    const message = error.response?.data?.message
-    if (Array.isArray(message)) return message.join(' ')
-    if (message) return message
-    if (error.request) return 'Could not reach the server. Check that the API is running and try again.'
-  }
-  return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
-}
+import { getAuthErrorMessage } from '../utils/authError'
 
 export function LoginPage() {
   const { login } = useAuth()
+  const location = useLocation()
   const navigate = useNavigate()
+  const notice = (location.state as { message?: string } | null)?.message
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({ email: '', password: '' })
-  const [touched, setTouched] = useState({ email: false, password: false })
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -34,7 +25,6 @@ export function LoginPage() {
       password: validateLoginPassword(password),
     }
     setFieldErrors(validationErrors)
-    setTouched({ email: true, password: true })
     setError('')
     if (validationErrors.email || validationErrors.password) return
 
@@ -43,7 +33,7 @@ export function LoginPage() {
       await login(email.trim(), password)
       navigate('/', { replace: true })
     } catch (requestError) {
-      setError(getErrorMessage(requestError))
+      setError(getAuthErrorMessage(requestError))
     } finally {
       setSubmitting(false)
     }
@@ -66,6 +56,7 @@ export function LoginPage() {
           <p className="eyebrow">Welcome back</p>
           <h1>Sign in to your space</h1>
           <p className="auth-subtitle">Pick up where you left off. Your notes are right where you left them.</p>
+          {notice && <div className="auth-notice" role="status">{notice}</div>}
           {error && <div className="alert" role="alert">{error}</div>}
           <form noValidate onSubmit={handleSubmit}>
             <div className="form-field">
@@ -76,15 +67,10 @@ export function LoginPage() {
                 aria-invalid={Boolean(fieldErrors.email)}
                 className="form-control"
                 id="email"
-                onBlur={() => {
-                  setTouched((current) => ({ ...current, email: true }))
-                  setFieldErrors((current) => ({ ...current, email: validateEmail(email) }))
-                }}
+                onBlur={() => setFieldErrors((current) => ({ ...current, email: validateEmail(email) }))}
                 onValueChange={(value) => {
                   setEmail(value)
-                  if (touched.email) {
-                    setFieldErrors((current) => ({ ...current, email: validateEmail(value) }))
-                  }
+                  setFieldErrors((current) => ({ ...current, email: validateEmail(value) }))
                 }}
                 placeholder="you@example.com"
                 value={email}
@@ -99,16 +85,11 @@ export function LoginPage() {
                 aria-invalid={Boolean(fieldErrors.password)}
                 className="form-control"
                 id="password"
-                onBlur={() => {
-                  setTouched((current) => ({ ...current, password: true }))
-                  setFieldErrors((current) => ({ ...current, password: validateLoginPassword(password) }))
-                }}
+                onBlur={() => setFieldErrors((current) => ({ ...current, password: validateLoginPassword(password) }))}
                 onChange={(event) => {
                   const value = event.target.value
                   setPassword(value)
-                  if (touched.password) {
-                    setFieldErrors((current) => ({ ...current, password: validateLoginPassword(value) }))
-                  }
+                  setFieldErrors((current) => ({ ...current, password: validateLoginPassword(value) }))
                 }}
                 placeholder="Your password"
                 type="password"
@@ -116,6 +97,7 @@ export function LoginPage() {
               />
               {fieldErrors.password && <p className="field-error" id="login-password-error">{fieldErrors.password}</p>}
             </div>
+            <p className="auth-forgot-link"><Link to="/forgot-password">Forgot password?</Link></p>
             <button className="button auth-submit" disabled={submitting} type="submit">
               {submitting ? 'Signing in…' : 'Sign in'}
             </button>

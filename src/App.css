@@ -963,6 +963,57 @@ textarea.form-control {
   min-height: 46px;
 }
 
+.auth-confirmation {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-confirmation p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.auth-text-button {
+  justify-self: center;
+  padding: 5px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--green-dark);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.auth-text-button:hover,
+.auth-forgot-link a:hover {
+  text-decoration: underline;
+}
+
+.auth-forgot-link {
+  margin: -5px 0 12px;
+  text-align: right;
+  font-size: 11px;
+}
+
+.auth-forgot-link a {
+  color: var(--green-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-notice {
+  margin-bottom: 16px;
+  padding: 11px 13px;
+  border: 1px solid #d5e5d0;
+  border-radius: 8px;
+  background: #f0f7ed;
+  color: var(--green-dark);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .auth-submit {
   width: 100%;
   min-height: 46px;
